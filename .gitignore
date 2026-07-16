@@ -1,0 +1,49 @@
+# macOS / IDE
+.DS_Store
+.idea/
+*.iml
+
+# Gradle / Android builds
+.gradle/
+**/.gradle/
+build/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+local.properties
+captures/
+
+# Keep Electron app icon sources.
+!dpt-shell-main/electron-app/build/
+!dpt-shell-main/electron-app/build/icon.svg
+!dpt-shell-main/electron-app/build/icon.png
+!dpt-shell-main/electron-app/build/icon.icns
+
+# Electron / Node
+**/node_modules/
+**/electron-app/dist/
+**/*.app/
+**/*.dmg
+**/*-mac.zip
+**/*.blockmap
+
+# Local outputs and temporary work dirs
+output/
+**/output/
+work/
+**/work/
+*.log
+
+# APK signing / generated Android artifacts
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pfx
+*-protected-report.json
+
+# Local DPT generated runtime/output
+dpt-shell-main/executable/shell-files/
+dpt-shell-main/shell/src/main/assets/vwwwwwvwww/

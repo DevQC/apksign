@@ -1,0 +1,53 @@
+import java.security.SecureRandom
+
+plugins {
+    id 'com.android.application' version '8.10.0' apply false
+}
+
+static def generateHexString() {
+    def secureRandom = new SecureRandom()
+    return Long.toHexString(secureRandom.nextLong())
+}
+
+ext {
+    soName = generateHexString()
+    fullSoName = "lib${soName}.so"
+    shellPackageName = generateHexString()
+
+    // Android SDK versions
+    compileSdkVersion = 35
+    minSdkVersion = 21
+    targetSdkVersion = 35
+
+    // App version
+    appVersionCode = 1
+    appVersionName = "2.12.0"
+
+    // Java compatibility
+    shellJavaVersion = JavaVersion.VERSION_1_8
+    dptJavaVersion = JavaVersion.VERSION_11
+
+    // CMake
+    ndkVersion = "26.3.11579264"
+    cmakeVersion = "3.22.1"
+
+}
+
+subprojects { Project sub ->
+    if (sub.name in ['dpt-adapter', 'protector-core', 'protector-cli', 'protector-gui']) {
+        sub.plugins.withType(JavaPlugin).configureEach {
+            sub.tasks.withType(JavaCompile).configureEach {
+                options.encoding = 'UTF-8'
+                options.release = 17
+            }
+
+            sub.tasks.withType(Test).configureEach {
+                useJUnitPlatform()
+            }
+        }
+    }
+}
+
+tasks.register('shadowJar') {
+    dependsOn ':protector-cli:shadowJar', ':protector-gui:shadowJar'
+}
