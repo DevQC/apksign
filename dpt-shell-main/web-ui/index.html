@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APK Protector Console</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="rail" aria-label="APK Protector">
+      <div class="brand-mark">AP</div>
+      <button class="rail-button active" title="加固">P</button>
+      <button class="rail-button" title="检查">D</button>
+      <button class="rail-button" title="报告">R</button>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">APK Protector</p>
+          <h1>APK 加固与签名操作台</h1>
+        </div>
+        <div class="top-actions">
+          <button id="doctorBtn" class="ghost-button" type="button">检查环境</button>
+          <button id="startBtn" class="primary-button" type="button">开始加固</button>
+        </div>
+      </header>
+
+      <section class="main-grid">
+        <form class="input-pane" id="protectForm">
+          <div class="section-heading">
+            <h2>输入</h2>
+            <span id="inputState">待选择</span>
+          </div>
+
+          <label class="dropzone" id="apkDrop">
+            <input id="apkInput" type="file" accept=".apk">
+            <span class="file-kicker">APK</span>
+            <strong id="apkName">拖入或选择 APK 文件</strong>
+            <small id="apkMeta">仅处理你明确选择的文件</small>
+          </label>
+
+          <div class="field-row two">
+            <label>
+              <span>输出目录</span>
+              <input id="outputDir" type="text" placeholder="./output">
+            </label>
+            <label>
+              <span>DPT JAR</span>
+              <input id="dptJar" type="text" placeholder="./executable/dpt.jar">
+            </label>
+          </div>
+          <div class="path-actions">
+            <button id="pickOutputDir" class="mini-button" type="button">选择输出目录</button>
+            <button id="pickDptJar" class="mini-button" type="button">选择 DPT JAR</button>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>Android SDK</span>
+              <input id="sdkPath" type="text" placeholder="$ANDROID_HOME">
+            </label>
+          </div>
+          <div class="path-actions">
+            <button id="pickSdkPath" class="mini-button" type="button">选择 Android SDK</button>
+          </div>
+
+          <div class="section-heading compact">
+            <h2>签名</h2>
+            <span>apksigner</span>
+          </div>
+
+          <div class="preset-panel">
+            <label>
+              <span>签名配置</span>
+              <select id="signingPreset">
+                <option value="">未选择配置</option>
+              </select>
+            </label>
+            <label>
+              <span>配置名称</span>
+              <input id="presetName" type="text" placeholder="生产签名">
+            </label>
+            <button id="savePreset" class="mini-button" type="button">保存配置</button>
+            <button id="deletePreset" class="mini-button danger" type="button">删除</button>
+          </div>
+
+          <label class="file-line">
+            <span>签名文件</span>
+            <input id="ksInput" type="file" accept=".jks,.keystore,.p12,.pfx">
+            <b id="ksName">未选择</b>
+          </label>
+
+          <div class="field-row two">
+            <label>
+              <span>Key Alias</span>
+              <input id="alias" type="text" placeholder="release">
+            </label>
+            <label>
+              <span>Build Tools</span>
+              <input id="buildTools" type="text" placeholder="自动选择最新">
+            </label>
+          </div>
+
+          <div class="field-row two">
+            <label>
+              <span>Keystore 密码</span>
+              <input id="ksPass" type="password" autocomplete="new-password">
+            </label>
+            <label>
+              <span>Key 密码</span>
+              <input id="keyPass" type="password" autocomplete="new-password">
+            </label>
+          </div>
+
+          <label class="save-secret">
+            <input id="saveSecret" type="checkbox">
+            保存密码到本机配置
+          </label>
+
+          <div class="switches" aria-label="签名版本">
+            <label><input type="checkbox" checked> v1</label>
+            <label><input type="checkbox" checked> v2</label>
+            <label><input type="checkbox" checked> v3</label>
+            <label><input type="checkbox"> v4</label>
+          </div>
+        </form>
+
+        <section class="status-pane">
+          <div class="stage-header">
+            <div>
+              <p class="eyebrow">Pipeline</p>
+              <h2 id="currentStage">等待开始</h2>
+            </div>
+            <span id="percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar"></div>
+          </div>
+
+          <ol class="stages" id="stages">
+            <li data-stage="校验" class="ready"><span></span>输入校验</li>
+            <li data-stage="信息"><span></span>读取 APK 信息</li>
+            <li data-stage="DPT"><span></span>DPT Shell 加固</li>
+            <li data-stage="对齐"><span></span>zipalign 对齐</li>
+            <li data-stage="签名"><span></span>apksigner 签名</li>
+            <li data-stage="验证"><span></span>签名验证</li>
+          </ol>
+
+          <div class="log-panel">
+            <div class="log-title">
+              <h2>实时日志</h2>
+              <button id="clearLog" class="text-button" type="button">清空</button>
+            </div>
+            <pre id="logs">[ready] 等待选择 APK 与签名文件</pre>
+          </div>
+        </section>
+
+        <aside class="report-pane">
+          <div class="section-heading">
+            <h2>输出</h2>
+            <span id="reportState">未生成</span>
+          </div>
+          <dl class="report-list">
+            <div>
+              <dt>目标 APK</dt>
+              <dd id="targetName">-</dd>
+            </div>
+            <div>
+              <dt>包名</dt>
+              <dd id="packageName">-</dd>
+            </div>
+            <div>
+              <dt>DEX</dt>
+              <dd id="dexCount">-</dd>
+            </div>
+            <div>
+              <dt>ABI</dt>
+              <dd id="abiList">-</dd>
+            </div>
+          </dl>
+          <button id="copyReport" class="secondary-button" type="button">复制报告摘要</button>
+          <p class="note">前端仅保存本页状态，不上传文件。</p>
+        </aside>
+      </section>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

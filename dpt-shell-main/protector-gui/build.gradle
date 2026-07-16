@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+dependencies {
+    implementation project(':protector-core')
+    implementation project(':dpt-adapter')
+    implementation 'org.openjfx:javafx-base:21.0.4:mac'
+    implementation 'org.openjfx:javafx-graphics:21.0.4:mac'
+    implementation 'org.openjfx:javafx-controls:21.0.4:mac'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+}
+
+application {
+    mainClass = 'com.apkprotector.gui.ApkProtectorGui'
+}
+
+tasks.register('shadowJar', Jar) {
+    group = 'build'
+    description = 'Builds a runnable GUI fat jar.'
+    archiveBaseName = 'protector-gui'
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+    dependsOn configurations.runtimeClasspath
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}

@@ -1,0 +1,9 @@
+maxInputBytes: 2147483648
+signing:
+  mode: external
+  v1: true
+  v2: true
+  v3: true
+  v4: false
+security:
+  warnPlaintextPasswordsInConfig: true

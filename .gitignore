@@ -1,0 +1,47 @@
+.DS_Store
+.idea/
+*.iml
+
+# Gradle / Android build outputs
+.gradle/
+**/.gradle/
+build/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+local.properties
+captures/
+
+# Electron / Node generated files
+**/node_modules/
+**/electron-app/dist/
+**/*.app/
+**/*.dmg
+**/*-mac.zip
+**/*.blockmap
+
+# Runtime outputs and logs
+output/
+**/output/
+work/
+**/work/
+*.log
+*-protected-report.json
+
+# Generated APK/signing artifacts
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+
+# DPT generated runtime payloads
+dpt-shell-main/executable/shell-files/
+dpt-shell-main/shell/src/main/assets/vwwwwwvwww/
+
+# Keep Electron app icon assets
+!dpt-shell-main/electron-app/build/
+!dpt-shell-main/electron-app/build/icon.svg
+!dpt-shell-main/electron-app/build/icon.png
+!dpt-shell-main/electron-app/build/icon.icns
